@@ -1,0 +1,58 @@
+# Overview
+
+Wiki map for **Limen-Neural/NeuroPulse.jl** (Julia package **TemporalFocus**), grounded in package `main` @ `c9ff99c`.
+
+Devin org wiki (structure reference):  
+https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/NeuroPulse.jl?branch=main
+
+## What it does
+
+Given compact per-region summaries for the current tick, TemporalFocus produces a normalized **routing weight** vector that callers can use to prioritize components (attention budget, decode path, reservoir readout, etc.).
+
+## Mental model
+
+Each region contributes:
+
+1. **Activity now** — normalized spike/firing rate this tick  
+2. **Change now** — readout deviation from a per-region EMA (surprise)  
+3. **Momentum** — change in routing weight relative to the previous tick buffer  
+
+Raw scores are reduced by lateral inhibition, floored, and softmax-normalized so weights sum ~1.
+
+## Identity split (important)
+
+| Surface | Name |
+|---------|------|
+| GitHub repo | `Limen-Neural/NeuroPulse.jl` |
+| GitHub Pages | `https://limen-neural.github.io/NeuroPulse.jl/...` |
+| `Project.toml` / `using` | **`TemporalFocus`** |
+| Historical names | NeuroPulse, SpikenautAttention, SpikenautNero (do not use for new installs) |
+
+## Page Map
+
+| Page | Purpose |
+|------|---------|
+| [Home](Home) | Intro and API table |
+| [Getting Started](Getting-Started) | Install / examples |
+| [Project Structure](Project-Structure) | Tree |
+| [Architecture](Architecture) | Package boundary |
+| [API Reference](API-Reference) | Symbols |
+| [Interop Contract](Interop-Contract) | Frozen data shapes |
+| [Routing Algorithm](Routing-Algorithm) | Scoring pipeline |
+| [Checkpointing](Checkpointing) | Snapshots |
+| [Legacy API](Legacy-API) | NERO aliases |
+| [Testing](Testing) | Tests |
+| [CI and Quality](CI-and-Quality) | CI |
+| [Ecosystem](Ecosystem) | Siblings |
+| [Roadmap](Roadmap) | Status |
+| [Glossary](Glossary) | Terms |
+
+## Status
+
+Early-stage extracted library: small, useful API; historical defaults and NERO aliases remain. Treat as an evolving routing kernel, not a finished platform. See [Roadmap](Roadmap).
+
+---
+
+*Last updated: July 29, 2026*
+*Updated by: Grok Build: Grok 4.5*
+*Package tip reference: `c9ff99c` (main)*
