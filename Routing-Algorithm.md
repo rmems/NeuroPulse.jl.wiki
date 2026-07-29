@@ -1,5 +1,9 @@
 # Routing Algorithm
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Per-tick pipeline in `update_routing!` (`src/region_router.jl`, main @ `c9ff99c`).
 
 ## Scoring rule

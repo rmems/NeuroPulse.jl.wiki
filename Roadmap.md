@@ -1,5 +1,9 @@
 # Roadmap and status
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Grounded in `docs/src/roadmap.md` and package state at `c9ff99c`.
 
 ## Current state

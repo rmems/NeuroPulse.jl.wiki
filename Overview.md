@@ -1,5 +1,9 @@
 # Overview
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Wiki map for **Limen-Neural/NeuroPulse.jl** (Julia package **TemporalFocus**), grounded in package `main` @ `c9ff99c`.
 
 Devin org wiki (structure reference):  

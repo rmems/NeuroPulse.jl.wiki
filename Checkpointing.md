@@ -1,5 +1,9 @@
 # Checkpointing
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Added on main via LIM-234 / GH#28 (`save_state` / `load_state!`).
 
 ## API

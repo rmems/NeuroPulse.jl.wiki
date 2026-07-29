@@ -1,5 +1,9 @@
 # Glossary
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 | Term | Meaning in this package |
 |------|-------------------------|
 | **TemporalFocus** | Julia package name (`Project.toml` / `using`) |

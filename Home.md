@@ -1,5 +1,9 @@
 # NeuroPulse.jl (TemporalFocus)
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 **Spike-driven relevance routing for modular neural systems.**
 
 **Julia package:** `TemporalFocus` 0.1.0 | **Julia:** 1.9+ (CI: 1.12) | **License:** MIT OR Apache-2.0

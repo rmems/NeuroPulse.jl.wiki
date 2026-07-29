@@ -1,5 +1,9 @@
 # Ecosystem
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 TemporalFocus (repo **NeuroPulse.jl**) is the **relevance-routing** kernel in the Limen-Neural stack. Callers reduce their state to compact region summaries and consume `routing_weights`.
 
 | Package / repo | Role relative to TemporalFocus |
