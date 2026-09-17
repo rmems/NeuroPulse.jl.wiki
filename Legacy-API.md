@@ -22,26 +22,29 @@ update_relevance! === update_routing! # true
 nero_diagnostics === routing_diagnostics
 ```
 
-Constructor keywords are the **generic** ones only (`n_regions`, `region_names`, …). There is **no** `n_lobes` / `lobe_names` keyword.
+Constructor keywords are the **generic** ones only (`n_regions`, `region_names`, `config`, …). There is **no** `n_lobes` / `lobe_names` keyword.
 
 ## Constant aliases
 
 | Legacy | Preferred |
 |--------|-----------|
-| `NERO_ALPHA` … `NERO_EPSILON` | `ALPHA` … `EPSILON` |
+| `NERO_ALPHA` … `NERO_EPSILON` | `ALPHA` … `EPSILON` (now the defaults of `RoutingConfig()`) |
 | `NERO_DEFAULT_LOBE_NAMES` | `DEFAULT_REGION_NAMES` |
 | `NERO_INHIBIT` | `INHIBIT` |
 
 These live in `region_router.jl` / are available as `TemporalFocus.NERO_*` (module-level, not all re-exported).
 
-## Package identity migration
+## Identity history
 
-| Old | New |
-|-----|-----|
-| `Pkg.add("NeuroPulse")` / `SpikenautAttention` | `Pkg.add("TemporalFocus")` or git URL to `NeuroPulse.jl` |
+| Old | Current |
+|-----|---------|
+| `Pkg.add("NeuroPulse")` / `SpikenautAttention` | `Pkg.add("TemporalFocus")` (registry) or git URL to `NeuroPulse.jl` |
 | `using NeuroPulse` | `using TemporalFocus` |
-| Repo path | Still **`Limen-Neural/NeuroPulse.jl`** |
-| Docs path | Still **`limen-neural.github.io/NeuroPulse.jl`** |
+| README titled `TemporalFocus.jl` (mid-2026) | **README restored as NeuroPulse.jl** (#42, 2026-09-05) |
+| Repo path `Limen-Neural/NeuroPulse.jl` | **`rmems/NeuroPulse.jl`** |
+| Docs path `limen-neural.github.io/NeuroPulse.jl` | **`rmems.github.io/NeuroPulse.jl`** |
+
+Public identity is **NeuroPulse.jl**; the loadable module is still `TemporalFocus` (package-metadata lag). A sibling `TemporalFocus` line is consolidating into NeuroPulse — do not treat TemporalFocus as this repository's public name.
 
 ## Guidance
 
@@ -51,6 +54,6 @@ These live in `region_router.jl` / are available as `TemporalFocus.NERO_*` (modu
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

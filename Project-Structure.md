@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-## Tree (main @ `c9ff99c`)
+## Tree (main @ `ac4aa2c`)
 
 ```
 NeuroPulse.jl/
@@ -68,6 +68,6 @@ CI currently runs **Julia 1.12 only** (cost control). Local agent guidance in `A
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

@@ -24,6 +24,7 @@ load_state(router, snap)                 # alias of load_state!
 | `region_names` | Structural match check |
 | `adjacency_matrix` | Structural match check |
 | `inhibition_matrix` | Structural match check |
+| `config` | `RoutingConfig` scoring knobs, restored onto the target router |
 | `routing_weights` | Restored |
 | `readout_ema` | Restored |
 | `spike_density` | Restored |
@@ -46,6 +47,8 @@ Array fields are **`copy`** so later `update_routing!` does not mutate the snaps
 
 Structural fields are **validated, not rewritten** — the target router must already be configured for the same experiment labels and graph.
 
+When the snapshot includes `config` (always written by current `save_state`), it is **restored** onto the target router so scoring knobs match the checkpointed experiment (including floor feasibility re-validation against the target's `n_regions`). Older snapshots without `config` leave the target's config unchanged.
+
 If `scratch` is absent from an older snapshot, the load path zeros the target scratch buffer for determinism.
 
 ## Intended use
@@ -62,6 +65,6 @@ See `test/test_nero.jl` suites: round-trip, dimension mismatch, structural misma
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

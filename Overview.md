@@ -4,10 +4,10 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Wiki map for **Limen-Neural/NeuroPulse.jl** (Julia package **TemporalFocus**), grounded in package `main` @ `c9ff99c`.
+Wiki map for **rmems/NeuroPulse.jl** (public identity **NeuroPulse.jl**; loadable Julia module still `TemporalFocus`), grounded in package `main` @ `ac4aa2c`.
 
-Devin org wiki (structure reference):  
-https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/NeuroPulse.jl?branch=main
+Devin org wiki (structure reference):
+https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/NeuroPulse.jl?branch=main
 
 ## What it does
 
@@ -27,10 +27,11 @@ Raw scores are reduced by lateral inhibition, floored, and softmax-normalized so
 
 | Surface | Name |
 |---------|------|
-| GitHub repo | `Limen-Neural/NeuroPulse.jl` |
-| GitHub Pages | `https://limen-neural.github.io/NeuroPulse.jl/...` |
-| `Project.toml` / `using` | **`TemporalFocus`** |
-| Historical names | NeuroPulse, SpikenautAttention, SpikenautNero (do not use for new installs) |
+| GitHub repo | `rmems/NeuroPulse.jl` |
+| GitHub Pages | `https://rmems.github.io/NeuroPulse.jl/...` |
+| Public identity | **NeuroPulse.jl** (restored in #42) |
+| `Project.toml` / `using` | **`TemporalFocus`** (package-metadata lag) |
+| Historical names | SpikenautAttention, SpikenautNero (do not use for new installs) |
 
 ## Page Map
 
@@ -57,6 +58,6 @@ Early-stage extracted library: small, useful API; historical defaults and NERO a
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

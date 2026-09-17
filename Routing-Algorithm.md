@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Per-tick pipeline in `update_routing!` (`src/region_router.jl`, main @ `c9ff99c`).
+Per-tick pipeline in `update_routing!` (`src/region_router.jl`, main @ `ac4aa2c`). Scoring knobs come from the router's `config::RoutingConfig` (defaults = module constants `ALPHA`…`EPSILON`).
 
 ## Scoring rule
 
@@ -51,13 +51,14 @@ High surprise ⇒ readout moved relative to recent history (regime / attractor c
 momentum[i] = |routing_weights[i] − prev_routing_weights[i]|
 ```
 
-On **main**, after each successful tick the code snapshots:
+Since LIM-230, the code **snapshots pre-update weights before the current tick overwrites them**:
 
 ```julia
-copyto!(router.prev_routing_weights, router.routing_weights)
+copyto!(router.prev_routing_weights, router.routing_weights)  # pre-update snapshot
+# … then write inhibited scores into routing_weights
 ```
 
-so post-update `prev_routing_weights` matches the just-written weights (interop notes this). Scoring still multiplies by γ; treat momentum semantics carefully when interpreting diagnostics across ticks.
+so `prev_routing_weights` holds the *previous* tick's weights and γ is a true momentum term (|Δ weight|). (Before LIM-230 the snapshot happened after the update, which zeroed the term — do not interpret old diagnostics as if γ had effect.)
 
 ### 5. Cross-region inhibition
 
@@ -89,19 +90,36 @@ Result: `routing_weights` length `n_regions`, sum ≈ 1.
 
 Override with `RegionRouter(; inhibition_matrix=M)`.
 
+## Per-router scoring config
+
+Scoring knobs are per-router via `config::RoutingConfig` (LIM-230 / GH#24); the module constants are just the defaults used by `RoutingConfig()`.
+
+| Field | Contract |
+|-------|----------|
+| `alpha` / `beta` / `gamma` | Finite, ≥ 0 |
+| `ema_decay` | Finite, ∈ `[0, 1]` |
+| `min_score` | Finite, ≥ 0, and `min_score ≤ 1/n_regions` in Float32 (post-normalization floor feasibility) |
+| `epsilon` | Finite, > 0 |
+
+The constructor throws `ArgumentError` on non-finite/out-of-range values; assigning `router.config = cfg` re-validates the floor against that router's `n_regions`.
+
+## Fail-fast validation
+
+`update_routing!` throws `ArgumentError` on non-finite inputs — non-finite spike rate, non-finite readout value, non-finite surprise, non-finite raw score, or non-finite inhibition sums — before committing any EMA/weight mutation. EMA and weights are only committed after the inhibition finiteness check passes, so a caller can fix the matrix and retry.
+
 ## Design goals
 
-- **In-place** updates on pre-allocated buffers  
-- **No heap alloc** on the hot path after construction  
-- **Float32** throughout  
-- Tick counter increments every call  
+- **In-place** updates on pre-allocated buffers
+- **No heap alloc** on the hot path after construction
+- **Float32** throughout
+- Tick counter increments every call
 
 ## What is not configurable on main
 
-α/β/γ, EMA decay, floors — module constants only. Per-router scoring config is not on this tip (tracked separately; e.g. open work around LIM-230 / GH#24).
+Everything in the scoring pipeline is covered by `RoutingConfig` except the inhibition *matrices* (per-router via `inhibition_matrix=`) and the adjacency mask (binary edge mask).
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

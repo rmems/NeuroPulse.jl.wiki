@@ -4,13 +4,14 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Grounded in `main` @ `c9ff99c`. Frozen interop shapes: [Interop Contract](Interop-Contract).
+Grounded in `main` @ `ac4aa2c`. Frozen interop shapes: [Interop Contract](Interop-Contract).
 
 ## Preferred exports
 
 ```julia
 ActivityRegion
 RegionRouter
+RoutingConfig
 update_routing!
 routing_diagnostics
 adapt_leak!
@@ -44,6 +45,7 @@ RegionRouter(;
     n_out::Int = 16,
     region_names::Vector{String} = DEFAULT_REGION_NAMES,  # Region1..Region4
     inhibition_matrix = nothing,  # nothing → default_inhibition_matrix(n_regions)
+    config::RoutingConfig = RoutingConfig(),
 )
 ```
 
@@ -63,6 +65,7 @@ Mutable state; pre-allocated at construction.
 | `surprise` | `n` | Manifold surprise |
 | `scratch` | `n_out` | Hot-path scratch |
 | `tick_count` | `Int64` | Tick counter |
+| `config` | `RoutingConfig` | Per-router scoring knobs (see below) |
 
 Initial weights are uniform (`1 / n_regions`).
 
@@ -120,9 +123,40 @@ load_state(router, snap)    # alias of load_state!
 
 See [Checkpointing](Checkpointing).
 
+## `RoutingConfig` (LIM-230 / GH#24)
+
+Per-router scoring knobs, replacing the old module-globals-only design. Defaults match the module-level constants (`RoutingConfig() = RoutingConfig(ALPHA, BETA, GAMMA, EMA_DECAY, MIN_SCORE, EPSILON)`).
+
+```julia
+struct RoutingConfig
+    alpha::Float32
+    beta::Float32
+    gamma::Float32
+    ema_decay::Float32
+    min_score::Float32
+    epsilon::Float32
+end
+```
+
+| Field | Contract |
+|-------|----------|
+| `alpha` / `beta` / `gamma` | Finite, ≥ 0 (density / surprise / momentum weights) |
+| `ema_decay` | Finite, ∈ `[0, 1]` |
+| `min_score` | Finite, ≥ 0; must also satisfy `min_score ≤ 1/n_regions` in Float32 on the router (floor feasibility) |
+| `epsilon` | Finite, **> 0** (division guard) |
+
+Validation: the inner constructor throws `ArgumentError` on non-finite or out-of-range values. Assigning `router.config = cfg` re-validates the floor against the router's `n_regions` via a `setproperty!` hook (non-`RoutingConfig` values are rejected too). `RegionRouter(; config = ...)` validates the floor at construction.
+
+Pass per-router knobs at construction:
+
+```julia
+router = RegionRouter(n_regions = 4, n_out = 8,
+                      config = RoutingConfig(0.6f0, 0.3f0, 0.1f0, 0.05f0, 0.01f0, 1.0f-6))
+```
+
 ## Module-level scoring constants
 
-Not exported as a config type on main; defined in `region_router.jl`:
+Now serve as the **defaults** for `RoutingConfig()`, defined in `region_router.jl`:
 
 | Constant | Default | Role |
 |----------|---------|------|
@@ -133,17 +167,16 @@ Not exported as a config type on main; defined in `region_router.jl`:
 | `MIN_SCORE` | `0.01f0` | Soft floor |
 | `EPSILON` | `1.0f-6` | Numerical floor |
 
-Legacy mirrors: `NERO_ALPHA`, `NERO_BETA`, …  
+Legacy mirrors: `NERO_ALPHA`, `NERO_BETA`, …
 Default names: `DEFAULT_REGION_NAMES = ["Region1","Region2","Region3","Region4"]` (also `NERO_DEFAULT_LOBE_NAMES`).
 
 ## Known limitations (main)
 
-- No public `RoutingConfig` struct yet (scoring is module globals).
 - NERO aliases still exported.
 - Some older README/docs text still mentions Attention/FFN/Memory/Output; **source defaults are `Region1`–`Region4`** (trust the code).
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

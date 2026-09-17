@@ -53,7 +53,7 @@ Constructor:
 
 ```julia
 RegionRouter(; n_regions=4, n_out=16, region_names=DEFAULT_REGION_NAMES,
-               inhibition_matrix=nothing)
+               inhibition_matrix=nothing, config=RoutingConfig())
 ```
 
 ## Tick contract
@@ -93,7 +93,7 @@ Not package types / not in this freeze:
 - Spike trains / event lists
 - Full membrane or synapse tensors
 - Shared “modulator” blobs beyond `ActivityRegion.output`
-- Config objects for α/β/γ (still module-level constants on main)
+- `RoutingConfig` (scoring knobs are **per-router constructor config**, added post-freeze in LIM-230 — not a frozen interop shape)
 
 Inhibition **is** configurable via `inhibition_matrix=`.
 
@@ -101,10 +101,10 @@ Inhibition **is** configurable via `inhibition_matrix=`.
 
 - [API Reference](API-Reference)
 - [Routing Algorithm](Routing-Algorithm)
-- Upstream: https://limen-neural.github.io/NeuroPulse.jl/dev/interop/
+- Upstream: https://rmems.github.io/NeuroPulse.jl/dev/interop/
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

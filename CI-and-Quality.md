@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Workflows under `.github/workflows/` (main @ `c9ff99c`).
+Workflows under `.github/workflows/` (main @ `ac4aa2c`).
 
 ## `ci.yml` — tests
 
@@ -14,7 +14,7 @@ Workflows under `.github/workflows/` (main @ `c9ff99c`).
 | OS | `ubuntu-latest`, `macOS-latest`, `windows-latest` |
 | Arch | `x64` |
 
-Steps: checkout → setup-julia → julia-actions/cache **v3.2.0** → buildpkg → runtest → processcoverage → Codecov (`fail_ci_if_error: false`).
+Steps: checkout → setup-julia → julia-actions/cache **v3.3.0** → buildpkg → runtest → processcoverage → Codecov (`fail_ci_if_error: false`).
 
 Concurrency: cancel in-progress PR runs for the same ref.
 
@@ -27,7 +27,7 @@ Concurrency: cancel in-progress PR runs for the same ref.
 
 - Julia 1.12  
 - Project: `docs/` with `Pkg.develop` of the package root  
-- Site: [limen-neural.github.io/NeuroPulse.jl/dev](https://limen-neural.github.io/NeuroPulse.jl/dev)  
+- Site: [rmems.github.io/NeuroPulse.jl/dev](https://rmems.github.io/NeuroPulse.jl/dev)  
 - Stable `/stable` appears only after the first version tag  
 
 ## `format.yml` — style
@@ -60,6 +60,6 @@ julia -e 'using Pkg; Pkg.activate(; temp=true); Pkg.add(name="JuliaFormatter", v
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

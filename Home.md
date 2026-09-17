@@ -1,4 +1,4 @@
-# NeuroPulse.jl (TemporalFocus)
+# NeuroPulse.jl
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
@@ -8,7 +8,7 @@
 
 **Julia package:** `TemporalFocus` 0.1.0 | **Julia:** 1.9+ (CI: 1.12) | **License:** MIT OR Apache-2.0
 
-The **GitHub repository and Pages path** remain [Limen-Neural/NeuroPulse.jl](https://github.com/Limen-Neural/NeuroPulse.jl). The **package identity** in `Project.toml` is **`TemporalFocus`**. Use `using TemporalFocus` in new code.
+The **public identity is NeuroPulse.jl** (repo: [rmems/NeuroPulse.jl](https://github.com/rmems/NeuroPulse.jl), restored in #42). The **loadable Julia module** in `Project.toml` is still **`TemporalFocus`** — a package-metadata lag, not the public name. Use `using TemporalFocus` in code until a follow-up rename.
 
 TemporalFocus computes per-tick routing weights from:
 
@@ -23,7 +23,8 @@ It is intentionally narrow: relevance routing only — not an SNN runtime, train
 | Symbol | Role |
 |--------|------|
 | `ActivityRegion` | Per-region summary: rate ∈ [0,1] + readout `Vector{Float32}` |
-| `RegionRouter` | Pre-allocated mutable routing state |
+| `RegionRouter` | Pre-allocated mutable routing state (+ per-router `RoutingConfig`) |
+| `RoutingConfig` | Per-router scoring knobs (α/β/γ, EMA decay, floors); validated on build |
 | `update_routing!` | In-place per-tick weight update |
 | `routing_diagnostics` | One-line log string |
 | `adapt_leak!` | Optional stress → leak helper |
@@ -75,8 +76,8 @@ println(routing_diagnostics(router))
 
 ## Docs
 
-- [Dev docs (Documenter)](https://limen-neural.github.io/NeuroPulse.jl/dev)
-- Devin org wiki outline: [NeuroPulse.jl](https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/NeuroPulse.jl?branch=main)
+- [Dev docs (Documenter)](https://rmems.github.io/NeuroPulse.jl/dev)
+- Devin org wiki outline: [NeuroPulse.jl](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/NeuroPulse.jl?branch=main)
 
 ## License
 
@@ -84,6 +85,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main, through dependabot cache #38)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

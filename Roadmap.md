@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Grounded in `docs/src/roadmap.md` and package state at `c9ff99c`.
+Grounded in `docs/src/roadmap.md` and package state at `ac4aa2c`.
 
 ## Current state
 
@@ -26,7 +26,7 @@ Already solid:
 
 ### 1. Naming
 
-Package is `TemporalFocus`, but NERO aliases (`NeroOrchestrator`, `nero_diagnostics`, `NERO_*`) remain. Acceptable for compatibility; likely not final.
+Public identity is **NeuroPulse.jl** (repo `rmems/NeuroPulse.jl`, README restored in #42), but the loadable module is still `TemporalFocus` and NERO aliases (`NeroOrchestrator`, `nero_diagnostics`, `NERO_*`) remain. Acceptable for compatibility; the module rename is a follow-up.
 
 ### 2. Defaults
 
@@ -38,7 +38,7 @@ Source defaults use neutral `Region1`…`Region4`. Some narrative docs still men
 
 ### 4. Configuration surface
 
-α/β/γ and floors are still **module-level constants**. Per-router scoring knobs are a natural next step (tracked in open work such as LIM-230 / GH#24 on a branch — **not merged on this tip**).
+**Done (LIM-230 / GH#24, on this tip):** α/β/γ and floors are per-router via `RoutingConfig`, validated on build/assignment; the module-level constants remain as the `RoutingConfig()` defaults.
 
 Inhibition is already per-router via `inhibition_matrix=`.
 
@@ -69,10 +69,11 @@ It should stay a **routing/relevance library**, not a monolithic platform.
 | `adapt_leak!` generalization | LIM-233 / GH#27 |
 | Checkpointing | LIM-234 / GH#28 |
 | Worked examples | GH#26 / related PRs |
-| CI cache bump | #38 (`c9ff99c`) |
+| Per-router `RoutingConfig` | LIM-230 / GH#24 |
+| README restored as NeuroPulse.jl | GH#42 |
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*

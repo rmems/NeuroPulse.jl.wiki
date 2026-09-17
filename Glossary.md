@@ -13,7 +13,7 @@
 | **routing_weights** | Primary output: length `n_regions`, sum ~1 |
 | **Spike density** | Normalized firing rate in `[0, 1]` for the tick |
 | **Manifold surprise** | ‖Δreadout‖ / (‖EMA‖ + ε) vs recent history |
-| **Momentum** | \|Δ routing weight\| vs previous-weight buffer |
+| **Momentum** | \|Δ routing weight\| vs previous-tick weights (pre-update snapshot since LIM-230) |
 | **EMA** | Exponential moving average of region readouts |
 | **Lateral inhibition** | Cross-region score suppression via `inhibition_matrix` |
 | **Adjacency mask** | `adjacency_matrix > 0` gates whether inhibition applies |
@@ -33,6 +33,6 @@
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `c9ff99c` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `ac4aa2c` (main, through PR #42)*
