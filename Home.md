@@ -1,92 +1,72 @@
+![Banner](images/banner.jpg)
+
 # NeuroPulse.jl
 
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/NeuroPulse.jl?branch=main)
 
-![Wiki hero](assets/hero-16x9.jpg)
+**Spike-driven relevance routing and coincidence attention for modular neural systems.**
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+NeuroPulse computes per-component relevance scores from spike activity and readout change, then emits normalized routing weights. It also ships an in-tree attention surface (`NeuroPulse.Attention`) imported from TemporalFocus.jl (ADR 0002). It is intentionally narrow — not a full SNN runtime, LLM integration layer, or hardware supervisor.
 
-**Spike-driven relevance routing for modular neural systems.**
+| | |
+|--|--|
+| **Package / module** | **`NeuroPulse`** `0.1.0` (UUID `b7e4c3f2-1d2e-4a5b-8c9d-0e1f2a3b4c5e`) |
+| **Tip (main)** | [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) |
+| **Julia** | ≥ 1.9 (CI uses 1.12) |
+| **Deps** | `LinearAlgebra`, `Printf` only (attention is in-tree; no TemporalFocus package dep) |
+| **License** | MIT OR Apache-2.0 |
+| **Docs** | https://rmems.github.io/NeuroPulse.jl/dev |
+| **Repo** | https://github.com/rmems/NeuroPulse.jl |
 
-**Julia package:** `TemporalFocus` 0.1.0 | **Julia:** 1.9+ (CI: 1.12) | **License:** MIT OR Apache-2.0
+> [!IMPORTANT]
+> **Wiki refreshed to main @ `2c5c913`.** The previous wiki still claimed the loadable module was `TemporalFocus`, that `RoutingConfig` was “not on main,” and pointed at tip `ac4aa2c` (not in this clone). **Code wins:** `Project.toml` / `using NeuroPulse`; `RoutingConfig` lives in `src/region_router.jl`; attention is under `src/attention/`.
 
-The **public identity is NeuroPulse.jl** (repo: [rmems/NeuroPulse.jl](https://github.com/rmems/NeuroPulse.jl), restored in #42). The **loadable Julia module** in `Project.toml` is still **`TemporalFocus`** — a package-metadata lag, not the public name. Use `using TemporalFocus` in code until a follow-up rename.
+## Pages
 
-TemporalFocus computes per-tick routing weights from:
-
-- spike density (α = 0.50)
-- manifold surprise via EMA readout deviation (β = 0.35)
-- routing momentum (γ = 0.15)
-
-It is intentionally narrow: relevance routing only — not an SNN runtime, trainer, or hardware supervisor.
-
-## Public API (preferred)
-
-| Symbol | Role |
-|--------|------|
-| `ActivityRegion` | Per-region summary: rate ∈ [0,1] + readout `Vector{Float32}` |
-| `RegionRouter` | Pre-allocated mutable routing state (+ per-router `RoutingConfig`) |
-| `RoutingConfig` | Per-router scoring knobs (α/β/γ, EMA decay, floors); validated on build |
-| `update_routing!` | In-place per-tick weight update |
-| `routing_diagnostics` | One-line log string |
-| `adapt_leak!` | Optional stress → leak helper |
-| `save_state` / `load_state!` | Checkpoint / restore router buffers |
-
-Legacy aliases (`LobeState`, `NeroOrchestrator`, `update_relevance!`, `nero_diagnostics`) still resolve to the generic API.
-
-## Start Here
-
-| Page | Description |
-|------|-------------|
-| [Overview](Overview) | Mental model and package boundary |
-| [Getting Started](Getting-Started) | Install, quick start, examples |
-| [Project Structure](Project-Structure) | Layout and deps |
-| [Architecture](Architecture) | Owns vs does not own |
-| [API Reference](API-Reference) | Types and functions |
-| [Interop Contract](Interop-Contract) | Frozen Float32 shapes (LIM-228) |
-| [Routing Algorithm](Routing-Algorithm) | α/β/γ, EMA, inhibition, softmax |
+| Page | Purpose |
+|------|---------|
+| [Overview](Overview) | Mental model and page map |
+| [Getting-Started](Getting-Started) | Install, examples, RoutingConfig |
+| [Architecture](Architecture) | Ownership boundary + data flow |
+| [Project-Structure](Project-Structure) | Tree |
+| [API-Reference](API-Reference) | Public symbols |
+| [Routing-Algorithm](Routing-Algorithm) | Scoring pipeline |
+| [Interop-Contract](Interop-Contract) | Frozen shapes |
 | [Checkpointing](Checkpointing) | `save_state` / `load_state!` |
-| [Legacy API](Legacy-API) | NERO aliases |
-| [Testing](Testing) | Test suite |
-| [CI and Quality](CI-and-Quality) | GHA, format, Documenter |
-| [Ecosystem](Ecosystem) | Sibling packages |
-| [Roadmap](Roadmap) | Status and cleanup targets |
+| [Legacy-API](Legacy-API) | NERO aliases |
+| [Testing](Testing) | Test suites |
+| [CI-and-Quality](CI-and-Quality) | Workflows |
+| [Ecosystem](Ecosystem) | Sibling repos |
+| [Roadmap](Roadmap) | Status |
 | [Glossary](Glossary) | Terms |
 
-## Quick Start
+## Public API at a glance
 
 ```julia
-using TemporalFocus
+using NeuroPulse
 
-router = RegionRouter(
-    n_regions = 4,
-    n_out = 8,
-    region_names = ["sensor", "reservoir", "memory", "decoder"],
-)
+# Routing (preferred)
+ActivityRegion, RegionRouter, RoutingConfig
+update_routing!, routing_diagnostics, adapt_leak!
+save_state, load_state!, load_state
 
-regions = [
-    ActivityRegion(0.82f0, Float32[0.9, 0.7, 0.2, 0.1, 0.0, 0.1, 0.3, 0.5]),
-    ActivityRegion(0.28f0, Float32[0.3, 0.2, 0.1, 0.0, 0.0, 0.0, 0.2, 0.2]),
-    ActivityRegion(0.41f0, Float32[0.4, 0.6, 0.5, 0.2, 0.1, 0.1, 0.0, 0.1]),
-    ActivityRegion(0.12f0, Float32[0.1, 0.1, 0.0, 0.0, 0.4, 0.6, 0.8, 0.9]),
-]
+# Attention (NeuroPulse.Attention, re-exported)
+SpikeEvent, SpikeTrain, TemporalBuffer
+spike_attention_discrete, spike_attention_temporal, spike_attention_continuous
+prune!, temporal_weight, normalize_l1!, normalize_max!
 
-update_routing!(router, regions)
-println(router.routing_weights)
-println(routing_diagnostics(router))
+# Legacy aliases
+LobeState, NeroOrchestrator, update_relevance!, nero_diagnostics
 ```
 
-## Docs
+## Scoring rule
 
-- [Dev docs (Documenter)](https://rmems.github.io/NeuroPulse.jl/dev)
-- Devin org wiki outline: [NeuroPulse.jl](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/NeuroPulse.jl?branch=main)
+```
+score_i = α · density_i + β · surprise_i + γ · momentum_i
+```
 
-## License
-
-Dual-licensed under MIT or Apache-2.0 at your option.
+Defaults: α=0.50, β=0.35, γ=0.15 (overridable per router via `RoutingConfig`). Then lateral inhibition, floor, softmax-like normalize → weights sum ~1.
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `ac4aa2c` (main, through PR #42)*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 

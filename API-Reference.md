@@ -1,21 +1,16 @@
 # API Reference
 
-![Wiki hero](assets/hero-16x9.jpg)
-
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
-Grounded in `main` @ `ac4aa2c`. Frozen interop shapes: [Interop Contract](Interop-Contract).
+Grounded in `main` @ `2c5c913`. Frozen interop shapes: [Interop-Contract](Interop-Contract).
 
 ## Preferred exports
 
 ```julia
-ActivityRegion
-RegionRouter
-RoutingConfig
-update_routing!
-routing_diagnostics
-adapt_leak!
+ActivityRegion, RegionRouter, RoutingConfig
+update_routing!, routing_diagnostics, adapt_leak!
 save_state, load_state!, load_state
+SpikeEvent, SpikeTrain, TemporalBuffer
+spike_attention_discrete, spike_attention_temporal, spike_attention_continuous
+prune!, temporal_weight, normalize_l1!, normalize_max!
 ```
 
 ## `ActivityRegion`
@@ -25,107 +20,18 @@ struct ActivityRegion
     last_spike_rate::Float32
     output::Vector{Float32}
 end
-
 ActivityRegion(last_spike_rate::Float32, output::Vector{Float32})
-ActivityRegion(n_out::Int)  # zero rate, zero readout of length n_out
+ActivityRegion(n_out::Int)  # zero rate, zero readout
 ```
 
 | Field | Contract |
 |-------|----------|
-| `last_spike_rate` | Normalized firing rate in **`[0, 1]`** (caller-normalized; package does not rescale Hz) |
-| `output` | Readout length **`n_out`** (must match router) |
+| `last_spike_rate` | Normalized rate in **`[0, 1]`** (caller-normalized; `update_routing!` rejects finite rates outside) |
+| `output` | Length **`n_out`** matching the router |
 
-Immutable value type — rebuild or replace each tick.
+Immutable — rebuild each tick.
 
-## `RegionRouter`
-
-```julia
-RegionRouter(;
-    n_regions::Int = 4,
-    n_out::Int = 16,
-    region_names::Vector{String} = DEFAULT_REGION_NAMES,  # Region1..Region4
-    inhibition_matrix = nothing,  # nothing → default_inhibition_matrix(n_regions)
-    config::RoutingConfig = RoutingConfig(),
-)
-```
-
-Mutable state; pre-allocated at construction.
-
-| Field | Shape | Notes |
-|-------|--------|-------|
-| `n_regions`, `n_out` | `Int` | Dimensions |
-| `region_names` | `Vector{String}` | Labels; auto-extends with `Region$i` if short |
-| `adjacency_matrix` | `n×n` `Float32` | Edge **mask** for inhibition |
-| `inhibition_matrix` | `n×n` `Float32` | Lateral coefficients |
-| `routing_weights` | `n` `Float32` | **Primary output**; sum ~1 |
-| `readout_ema` | `n × n_out` | EMA of readouts |
-| `spike_density` | `n` | Last rates |
-| `prev_routing_weights` | `n` | Momentum buffer (see [Routing Algorithm](Routing-Algorithm)) |
-| `prev_relevance` | `n` | Scratch / raw scores |
-| `surprise` | `n` | Manifold surprise |
-| `scratch` | `n_out` | Hot-path scratch |
-| `tick_count` | `Int64` | Tick counter |
-| `config` | `RoutingConfig` | Per-router scoring knobs (see below) |
-
-Initial weights are uniform (`1 / n_regions`).
-
-### Default inhibition
-
-`default_inhibition_matrix(n)` (internal; used when `inhibition_matrix=nothing`):
-
-- `n ≤ 4`: top-left slice of historical asymmetric `INHIBIT` (4×4)
-- `n > 4`: zero diagonal; off-diagonal `0.08f0 / abs(i - j)`
-
-Custom matrices must be exactly `n_regions × n_regions` (`Float32` conversion applied).
-
-## `update_routing!`
-
-```julia
-update_routing!(router::RegionRouter, regions::Vector{ActivityRegion}) -> nothing
-```
-
-| Requirement | Detail |
-|-------------|--------|
-| `length(regions) == router.n_regions` | One summary per region |
-| Each `output` length | `router.n_out` |
-| Rates | Prefer `[0, 1]` `Float32` |
-
-Updates in place: `routing_weights`, EMA, surprise, densities, tick counter. Consume **`router.routing_weights`**, not a return value.
-
-## `routing_diagnostics`
-
-```julia
-routing_diagnostics(router::RegionRouter)::String
-```
-
-Example shape: `[tick=N] name=w … | dominant=… | surprise=[…]`
-
-## `adapt_leak!`
-
-```julia
-adapt_leak!(leak_rate::Ref{Float32}, stress::Real;
-            min_leak::Real = 0.01f0,
-            max_leak::Real = 0.25f0,
-            stress_adapter = nothing)
-```
-
-Optional helper (LIM-233). Default: treat `stress` as percent-scale `[0, 100]` → unit, then lerp `min_leak..max_leak`. Custom `stress_adapter(stress) → [0,1]` (clamped). Throws `ArgumentError` on non-finite bounds or normalized stress, or if `min_leak > max_leak`.
-
-Not part of the core routing loop.
-
-## Checkpointing
-
-```julia
-snap = save_state(router)::NamedTuple
-load_state!(router, snap)   # preferred mutating API
-load_state(router, snap)    # alias of load_state!
-```
-
-See [Checkpointing](Checkpointing).
-
-## `RoutingConfig` (LIM-230 / GH#24)
-
-Per-router scoring knobs, replacing the old module-globals-only design. Defaults match the module-level constants (`RoutingConfig() = RoutingConfig(ALPHA, BETA, GAMMA, EMA_DECAY, MIN_SCORE, EPSILON)`).
+## `RoutingConfig`
 
 ```julia
 struct RoutingConfig
@@ -136,47 +42,62 @@ struct RoutingConfig
     min_score::Float32
     epsilon::Float32
 end
+RoutingConfig()  # ALPHA…EPSILON defaults
 ```
 
-| Field | Contract |
-|-------|----------|
-| `alpha` / `beta` / `gamma` | Finite, ≥ 0 (density / surprise / momentum weights) |
-| `ema_decay` | Finite, ∈ `[0, 1]` |
-| `min_score` | Finite, ≥ 0; must also satisfy `min_score ≤ 1/n_regions` in Float32 on the router (floor feasibility) |
-| `epsilon` | Finite, **> 0** (division guard) |
+Validation: all finite; α/β/γ/`min_score` ≥ 0; `ema_decay ∈ [0,1]`; `epsilon > 0`. Assigning `router.config` re-checks `min_score ≤ 1/n_regions` (Float32 uniform).
 
-Validation: the inner constructor throws `ArgumentError` on non-finite or out-of-range values. Assigning `router.config = cfg` re-validates the floor against the router's `n_regions` via a `setproperty!` hook (non-`RoutingConfig` values are rejected too). `RegionRouter(; config = ...)` validates the floor at construction.
-
-Pass per-router knobs at construction:
+## `RegionRouter`
 
 ```julia
-router = RegionRouter(n_regions = 4, n_out = 8,
-                      config = RoutingConfig(0.6f0, 0.3f0, 0.1f0, 0.05f0, 0.01f0, 1.0f-6))
+RegionRouter(;
+    n_regions = 4,
+    n_out = 16,
+    region_names = DEFAULT_REGION_NAMES,  # Region1..Region4
+    inhibition_matrix = nothing,
+    config = RoutingConfig(),
+)
 ```
 
-## Module-level scoring constants
+| Field | Notes |
+|-------|--------|
+| `routing_weights` | Primary output; sum ~1 |
+| `readout_ema` | `n_regions × n_out` |
+| `prev_routing_weights` | Pre-update snapshot for γ momentum |
+| `adjacency_matrix` | Edge **mask** for inhibition |
+| `inhibition_matrix` | Lateral coefficients |
+| `config` | `RoutingConfig` |
+| `tick_count` | `Int64` |
 
-Now serve as the **defaults** for `RoutingConfig()`, defined in `region_router.jl`:
+Default inhibition: `n ≤ 4` → top-left of historical `INHIBIT`; `n > 4` → zero diagonal, off-diag `0.08f0 / abs(i-j)`.
 
-| Constant | Default | Role |
-|----------|---------|------|
-| `ALPHA` | `0.50f0` | Spike density weight |
-| `BETA` | `0.35f0` | Surprise weight |
-| `GAMMA` | `0.15f0` | Momentum weight |
-| `EMA_DECAY` | `0.05f0` | EMA step size |
-| `MIN_SCORE` | `0.01f0` | Soft floor |
-| `EPSILON` | `1.0f-6` | Numerical floor |
+## Hot path
 
-Legacy mirrors: `NERO_ALPHA`, `NERO_BETA`, …
-Default names: `DEFAULT_REGION_NAMES = ["Region1","Region2","Region3","Region4"]` (also `NERO_DEFAULT_LOBE_NAMES`).
+```julia
+update_routing!(router::RegionRouter, regions::Vector{ActivityRegion})
+routing_diagnostics(router::RegionRouter) -> String
+```
 
-## Known limitations (main)
+Rejects: `length(regions) ≠ n_regions`, output length mismatch, spike rates outside `[0,1]` (`ArgumentError`).
 
-- NERO aliases still exported.
-- Some older README/docs text still mentions Attention/FFN/Memory/Output; **source defaults are `Region1`–`Region4`** (trust the code).
+## Helpers
+
+```julia
+adapt_leak!(leak_rate::Ref{Float32}, stress; min_leak=0.01f0, max_leak=0.25f0, stress_adapter=nothing)
+save_state(router) -> NamedTuple
+load_state!(router, snap)   # load_state is alias
+```
+
+Default stress adapter: percent-scale `[0,100]` → unit interval.
+
+## Attention
+
+See `src/attention/`. Discrete / temporal / continuous coincidence kernels; `temporal_weight(dt, τ) = exp(-abs(dt)/τ)` for positive τ; `normalize_l1!` / `normalize_max!`.
+
+## Legacy aliases
+
+`LobeState = ActivityRegion`, `NeroOrchestrator = RegionRouter`, `update_relevance! = update_routing!`, `nero_diagnostics = routing_diagnostics`.
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `ac4aa2c` (main, through PR #42)*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 

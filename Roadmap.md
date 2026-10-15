@@ -1,79 +1,13 @@
 # Roadmap and status
 
-![Wiki hero](assets/hero-16x9.jpg)
+Early-stage extracted library @ `0.1.0` / `2c5c913`.
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+**Done on main (vs older wiki claims):** package/module rename to `NeuroPulse`; `RoutingConfig` per-router knobs; attention submodule import; `save_state` / `load_state!`; dual MIT/Apache; interop contract tests (GH#14); package identity tests.
 
-Grounded in `docs/src/roadmap.md` and package state at `ac4aa2c`.
+**Still rough:** historical NERO aliases and default four-region names; `adapt_leak!` default still percent-scale `[0,100]`; not a General-registry release yet; experiment gallery is synthetic characterization, not deployed-trace proof.
 
-## Current state
-
-TemporalFocus is a **real, usable routing library** still mid-extraction:
-
-Already solid:
-
-- spike-density scoring  
-- EMA surprise  
-- momentum term in the formula  
-- configurable inhibition + defaults for any `n_regions`  
-- diagnostics  
-- stress-aware `adapt_leak!`  
-- `save_state` / `load_state!`  
-- Documenter + Pages  
-- dual MIT/Apache  
-
-## Cleanup targets
-
-### 1. Naming
-
-Public identity is **NeuroPulse.jl** (repo `rmems/NeuroPulse.jl`, README restored in #42), but the loadable module is still `TemporalFocus` and NERO aliases (`NeroOrchestrator`, `nero_diagnostics`, `NERO_*`) remain. Acceptable for compatibility; the module rename is a follow-up.
-
-### 2. Defaults
-
-Source defaults use neutral `Region1`…`Region4`. Some narrative docs still mention older Attention/FFN/Memory/Output example labels — prefer code + this wiki.
-
-### 3. Stress adaptation
-
-`adapt_leak!` is generic via `stress_adapter`; default percent-scale `[0,100]` kept for compatibility.
-
-### 4. Configuration surface
-
-**Done (LIM-230 / GH#24, on this tip):** α/β/γ and floors are per-router via `RoutingConfig`, validated on build/assignment; the module-level constants remain as the `RoutingConfig()` defaults.
-
-Inhibition is already per-router via `inhibition_matrix=`.
-
-### 5. Documentation growth
-
-Useful future docs: adapter guides for reservoirs, spike-rate normalization design notes, long-run stability notes, more worked layouts.
-
-## Long-term direction
-
-Keep TemporalFocus **small**:
-
-- clean generalized naming  
-- explicit ownership boundaries  
-- neutral defaults  
-- configurable routing/inhibition policies  
-- clear interop with SNN/reservoir siblings  
-- docs that track both current behavior and intended evolution  
-
-It should stay a **routing/relevance library**, not a monolithic platform.
-
-## What landed recently (relative to early extraction)
-
-| Area | Tracking / notes |
-|------|------------------|
-| Interop freeze | LIM-228 / GH#14 |
-| Inhibition matrix | LIM-229 / GH#23 |
-| Documenter deploy | LIM-231 / GH#25 |
-| `adapt_leak!` generalization | LIM-233 / GH#27 |
-| Checkpointing | LIM-234 / GH#28 |
-| Worked examples | GH#26 / related PRs |
-| Per-router `RoutingConfig` | LIM-230 / GH#24 |
-| README restored as NeuroPulse.jl | GH#42 |
+See `docs/src/roadmap.md` in the repo for author intent.
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `ac4aa2c` (main, through PR #42)*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 

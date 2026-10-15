@@ -1,65 +1,13 @@
 # CI and Quality
 
-![Wiki hero](assets/hero-16x9.jpg)
+Workflows under `.github/workflows/` (tip `2c5c913`):
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+- **CI** — `julia-buildpkg` / tests on Julia 1.12 (`ubuntu-latest` only; no OS matrix)
+- **Documentation** — Documenter build (`docs/make.jl`) → GitHub Pages `/dev`
+- Formatting / Codacy as configured in-repo
 
-Workflows under `.github/workflows/` (main @ `ac4aa2c`).
-
-## `ci.yml` — tests
-
-| Axis | Values |
-|------|--------|
-| Julia | **1.12** only (cost control) |
-| OS | `ubuntu-latest`, `macOS-latest`, `windows-latest` |
-| Arch | `x64` |
-
-Steps: checkout → setup-julia → julia-actions/cache **v3.3.0** → buildpkg → runtest → processcoverage → Codecov (`fail_ci_if_error: false`).
-
-Concurrency: cancel in-progress PR runs for the same ref.
-
-## `documentation.yml` — Documenter
-
-| Event | Behavior |
-|-------|----------|
-| Pull request | Build docs only (no deploy secrets) |
-| Push to `main` / tags | Deploy via Documenter |
-
-- Julia 1.12  
-- Project: `docs/` with `Pkg.develop` of the package root  
-- Site: [rmems.github.io/NeuroPulse.jl/dev](https://rmems.github.io/NeuroPulse.jl/dev)  
-- Stable `/stable` appears only after the first version tag  
-
-## `format.yml` — style
-
-On PR open/sync:
-
-- `julia-actions/julia-format` with **JuliaFormatter 2.x**  
-- `check: true` on `src/`, `test/`  
-
-## Local parity
-
-```bash
-# tests
-julia --project=. -e 'using Pkg; Pkg.test()'
-
-# docs
-julia --project=docs -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate()'
-julia --project=docs docs/make.jl
-
-# format (rough match of CI check)
-julia -e 'using Pkg; Pkg.activate(; temp=true); Pkg.add(name="JuliaFormatter", version="2");
-          using JuliaFormatter; format(["src", "test"]; verbose=true)'
-```
-
-## Quality notes
-
-- Dual license SPDX on sources  
-- Codecov uploaded but non-blocking on token/config issues  
-- `AGENTS.md` asks agents not to edit workflows / registry metadata without owner approval  
+Dependency bumps (e.g. `julia-actions/cache` 3.4.0) land as chores without changing the public API.
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `ac4aa2c` (main, through PR #42)*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 

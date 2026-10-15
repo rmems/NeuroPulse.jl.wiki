@@ -1,49 +1,20 @@
 # Testing
 
-![Wiki hero](assets/hero-16x9.jpg)
-
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
-## Run
-
 ```bash
-julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+julia --project=. -e 'using Pkg; Pkg.test()'
 ```
 
-Agent / CI convention: **Julia 1.12**.
+`test/runtests.jl` includes:
 
-## Layout
+| File | Coverage |
+|------|----------|
+| `test_nero.jl` | ActivityRegion, RegionRouter, RoutingConfig, update_routing!, inhibition, checkpointing, adapt_leak!, aliases |
+| `attention.jl` | Discrete / temporal / continuous kernels, normalization, buffers |
+| `package_identity.jl` | `NeuroPulse` UUID; `TemporalFocus` not exposed |
+| `experiment_harness.jl` | Isolated experiments harness paths |
 
-| File | Role |
-|------|------|
-| `test/runtests.jl` | Entry |
-| `test/test_nero.jl` | Full suite (~650+ lines) |
-
-## Coverage themes (main)
-
-- **Generic API** — `ActivityRegion` / `RegionRouter` construction, weight sum ≈ 1, diagnostics non-empty, active region gains weight, custom region counts  
-- **Legacy aliases** — identity of NERO shims  
-- **Inhibition (LIM-229)** — default 4×4 `INHIBIT`, n=3 slice, n=6 scaled matrix, custom matrix, wrong size errors, non-zero vs zero matrix behavior  
-- **Checkpointing (LIM-234)** — `save_state` / `load_state!` round-trip, dimension and structural mismatch rejection, `load_state` alias  
-- **`adapt_leak!` (LIM-233)** — default percent-scale adapter, custom adapter, finite checks  
-
-## Examples as smoke tests
-
-Not part of `Pkg.test`, but useful locally:
-
-```bash
-julia --project=. examples/three_region.jl
-julia --project=. examples/six_region.jl
-julia --project=. examples/reservoir_integration.jl
-```
-
-## Related
-
-- [CI and Quality](CI-and-Quality)
-- [Checkpointing](Checkpointing)
+CI runs Julia 1.12 on `ubuntu-latest` (see workflows).
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `ac4aa2c` (main, through PR #42)*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 

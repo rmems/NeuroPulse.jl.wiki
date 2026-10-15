@@ -1,67 +1,57 @@
 # Architecture
 
-![Wiki hero](assets/hero-16x9.jpg)
+NeuroPulse owns **spike-driven relevance routing** and **coincidence attention**. Callers bring their own dynamics and feed compact summaries (or spike trains for attention).
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+## Ownership
 
-## Owns (this package)
+| Owns | Does not own |
+|------|----------------|
+| `ActivityRegion`, `RegionRouter`, `RoutingConfig`, `update_routing!` | Full neuron / reservoir simulation |
+| `routing_diagnostics`, `adapt_leak!`, `save_state` / `load_state!` | Training / plasticity pipelines |
+| `NeuroPulse.Attention` (`SpikeEvent`, trains, buffers, `spike_attention_*`) | Token embeddings / transformers |
+| | Hardware telemetry ingestion |
+| | Deployment supervision / HFT semantics |
 
-Spike-driven **relevance routing** only:
+`RegionRouter` consumes compact rates and readouts — **not** spike trains. Spike trains are a separate public surface.
 
-| Piece | Responsibility |
-|-------|----------------|
-| `ActivityRegion` | Compact per-region summary for one tick |
-| `RegionRouter` | Pre-allocated buffers and graph masks |
-| `update_routing!` | α/β/γ scoring, inhibition, softmax weights |
-| `routing_diagnostics` | Lightweight logging string |
-| `adapt_leak!` | Optional stress → leak mapping (not core routing) |
-| `save_state` / `load_state!` | Checkpoint mutable router fields |
+## Data flow (routing)
 
-All hot-path scalars and buffers are **`Float32`**. The design goal is **no heap allocation** inside `update_routing!` after construction.
-
-## Does not own
-
-| Concern | Owner expectation |
-|---------|-------------------|
-| Spike event lists / full trains | Upstream SNN / SpikeStream-style extractors |
-| Neuron / membrane / synapse sim | Runtime or reservoir packages |
-| Training / plasticity | Separate training pipelines |
-| Token embeddings / transformers | ANN/LLM stacks |
-| Hardware telemetry ingestion | Reduce to rates before calling in |
-| Deployment / supervision | Application layer |
-| Scoring config objects (`RoutingConfig`) | **Not on main** — α/β/γ remain module constants (open work / LIM-230 branch) |
-
-## Data flow
-
+```mermaid
+flowchart TB
+    CALLER["Caller SNN / hybrid / reservoir"] -->|"reduce to compact summaries"| AR["Vector{ActivityRegion}<br/>rate ∈ [0,1], output length n_out"]
+    AR --> UR["update_routing!(router, regions)"]
+    UR --> CFG["RoutingConfig α/β/γ · EMA · floor"]
+    UR --> INH["inhibition_matrix + adjacency mask"]
+    UR --> OUT["router.routing_weights<br/>length n_regions, sum ~1"]
+    OUT --> USE["Caller prioritizes modules / budget / decode"]
+    UR --> DIAG["routing_diagnostics(router)"]
 ```
-Caller SNN / hybrid / reservoir
-        │
-        ▼  reduce to compact summaries
- Vector{ActivityRegion}   (rate ∈ [0,1], output length n_out)
-        │
-        ▼  update_routing!(router, regions)
- RegionRouter.routing_weights   (length n_regions, sum ~1)
-        │
-        ▼
- Caller prioritizes modules / budget / decode paths
+
+## Package layout
+
+```text
+src/
+  NeuroPulse.jl          # module entry, exports, legacy aliases
+  activity_region.jl     # ActivityRegion, adapt_leak!
+  region_router.jl       # RoutingConfig, RegionRouter, update_routing!, save/load
+  attention/             # ADR 0002 import from TemporalFocus @ eb38c70
+    Attention.jl         # submodule NeuroPulse.Attention
+    types.jl / discrete.jl / temporal.jl / continuous.jl / normalization.jl
 ```
 
 ## Design notes
 
-- **Narrow boundary** — callers bring their own dynamics; TemporalFocus only reweights.
-- **Generic names preferred** — `ActivityRegion` / `RegionRouter`; NERO aliases are compatibility shims.
-- **Configurable inhibition** — `RegionRouter(; inhibition_matrix=...)` (LIM-229); defaults from historical 4×4 `INHIBIT` for `n ≤ 4`, scaled lateral matrix for `n > 4`.
-- **Adjacency is a mask** — hot path treats `adjacency_matrix[src,dst] > 0` as “apply inhibition for this pair,” not a continuous weight.
-- **Dual MIT/Apache**; SPDX headers on `.jl` sources.
+- **Narrow boundary** — callers bring dynamics; NeuroPulse reweights.
+- **Generic names preferred** — `ActivityRegion` / `RegionRouter`; NERO names are aliases.
+- **`RoutingConfig` is on main** — per-router α/β/γ, `ema_decay`, `min_score`, `epsilon` (defaults = module constants `ALPHA`…`EPSILON`).
+- **Configurable inhibition** — `RegionRouter(; inhibition_matrix=…)`; `n ≤ 4` uses historical `INHIBIT` slice; `n > 4` scaled lateral matrix.
+- **Adjacency is a mask** — hot path treats `adjacency_matrix[src,dst] > 0` as “apply inhibition,” not a continuous weight.
+- **Identity** — loadable name is `NeuroPulse` (not `TemporalFocus`). Sibling TemporalFocus.jl remains the historical attention source; this package does not depend on it.
 
 ## Related
 
-- [Interop Contract](Interop-Contract)
-- [Routing Algorithm](Routing-Algorithm)
-- [Ecosystem](Ecosystem)
+- [Interop-Contract](Interop-Contract) · [Routing-Algorithm](Routing-Algorithm) · [API-Reference](API-Reference)
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `ac4aa2c` (main, through PR #42)*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 

@@ -1,110 +1,40 @@
 # Interop Contract
 
-![Wiki hero](assets/hero-16x9.jpg)
+**Status:** frozen docs/contract (RM-460 / LIM-228 / GH#14), aligned with code @ `2c5c913`.  
+**Scope:** common data shapes at the package boundary — not new SNN types, not routing math.
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+Prefer generic names. Legacy aliases remain for compatibility only.
 
-**Status:** frozen docs/contract (LIM-228 / GH#14)  
-**Source of truth in-repo:** `docs/src/interop.md` (and Documenter site)
+## Owns
 
-This freeze describes compact **data shapes** at the package boundary — not new SNN types and not a change to routing math.
-
-## Ownership boundary
-
-### Owns
-
-| Shape | Role |
-|-------|------|
-| `ActivityRegion` | Compact per-region summary for one tick |
+| Symbol | Role |
+|--------|------|
+| `ActivityRegion` | Compact per-region summary |
 | `RegionRouter` | Mutable routing state |
-| `update_routing!` | In-place per-tick update |
+| `RoutingConfig` | Per-router scoring knobs (α/β/γ, EMA, floor, ε) — **on main** |
+| `update_routing!` | In-place tick update |
 | `routing_diagnostics` | Log string |
-| `adapt_leak!` | Optional stress → leak helper |
+| `adapt_leak!` | Optional stress → leak |
+| Attention types / `spike_attention_*` | Separate spike-event surface |
 
-### Does not own
+## Does not own
 
-- Spike **event lists** or full **trains**
-- Neuron / synapse / membrane state
-- Reservoir simulation or training
-- Token embeddings, ANN/LLM adapters, deployment supervision
-- Hardware telemetry (callers reduce telemetry to rates)
+Neuron/synapse state, reservoir simulation, training, embeddings, hardware telemetry ingestion, finance/HFT semantics.
 
 ## Core shapes
 
 ### `ActivityRegion`
 
-| Field | Type | Contract |
-|-------|------|----------|
-| `last_spike_rate` | `Float32` | **`[0, 1]`** this tick |
-| `output` | `Vector{Float32}` | Length **`n_out`** |
+- `last_spike_rate::Float32` in `[0,1]`
+- `output::Vector{Float32}` length `n_out`
 
-Caller duties: normalize rates yourself; match `n_out`; prefer Float32 end-to-end.
+### `RegionRouter` outputs
 
-### `RegionRouter` outputs / fields (interop-relevant)
+- `routing_weights::Vector{Float32}` length `n_regions`, sum ~1 after each tick
+- Adjacency is a **mask**; inhibition matrix holds coefficients
 
-| Field | Contract |
-|-------|----------|
-| `routing_weights` | length `n_regions`, **sum ≈ 1**, primary output |
-| `adjacency_matrix` | `n×n`; **mask** (`> 0` gates inhibition) |
-| `inhibition_matrix` | `n×n` lateral coefficients |
-| rates / EMA / surprise | `Float32` as documented in API |
-
-Constructor:
-
-```julia
-RegionRouter(; n_regions=4, n_out=16, region_names=DEFAULT_REGION_NAMES,
-               inhibition_matrix=nothing, config=RoutingConfig())
-```
-
-## Tick contract
-
-```julia
-update_routing!(router, regions::Vector{ActivityRegion}) -> nothing
-```
-
-| Input | Requirement |
-|-------|-------------|
-| `regions` | length == `router.n_regions` |
-| rates | `Float32` in `[0, 1]` preferred |
-| readouts | length `router.n_out` each |
-
-| Output | Contract |
-|--------|----------|
-| `router.routing_weights` | length `n`, positive-ish, sum ~1 |
-| return | `nothing` |
-
-`MIN_SCORE` clamps pre-/mid-normalization scores; after re-normalization individual entries may fall below `MIN_SCORE`.
-
-## Numeric conventions
-
-| Quantity | Convention |
-|----------|------------|
-| Element type | **`Float32`** |
-| Activity rates | **`[0, 1]`** caller-normalized |
-| `routing_weights` | sum **~1** |
-| Time base | Caller-defined tick; package is tick-agnostic |
-
-Non-Julia consumers: treat the boundary as `f32` arrays with the dimensions above. No spike timestamps at the API surface.
-
-## Explicit non-shapes
-
-Not package types / not in this freeze:
-
-- Spike trains / event lists
-- Full membrane or synapse tensors
-- Shared “modulator” blobs beyond `ActivityRegion.output`
-- `RoutingConfig` (scoring knobs are **per-router constructor config**, added post-freeze in LIM-230 — not a frozen interop shape)
-
-Inhibition **is** configurable via `inhibition_matrix=`.
-
-## See also
-
-- [API Reference](API-Reference)
-- [Routing Algorithm](Routing-Algorithm)
-- Upstream: https://rmems.github.io/NeuroPulse.jl/dev/interop/
+Executable shape checks: `test/test_nero.jl` interop cases (GH#14).
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `ac4aa2c` (main, through PR #42)*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 

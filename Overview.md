@@ -1,63 +1,41 @@
 # Overview
 
-![Wiki hero](assets/hero-16x9.jpg)
+Wiki map for **rmems/NeuroPulse.jl** — loadable Julia module **`NeuroPulse`**, package `0.1.0`, tip [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11).
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
-Wiki map for **rmems/NeuroPulse.jl** (public identity **NeuroPulse.jl**; loadable Julia module still `TemporalFocus`), grounded in package `main` @ `ac4aa2c`.
-
-Devin org wiki (structure reference):
-https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/NeuroPulse.jl?branch=main
+DeepWiki (structure reference): https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/NeuroPulse.jl?branch=main
 
 ## What it does
 
-Given compact per-region summaries for the current tick, TemporalFocus produces a normalized **routing weight** vector that callers can use to prioritize components (attention budget, decode path, reservoir readout, etc.).
+Given compact per-region summaries for the current tick, NeuroPulse produces a normalized **routing weight** vector. Separately, `NeuroPulse.Attention` provides coincidence attention over spike events and trains.
 
 ## Mental model
 
 Each region contributes:
 
-1. **Activity now** — normalized spike/firing rate this tick  
+1. **Activity now** — normalized spike/firing rate  
 2. **Change now** — readout deviation from a per-region EMA (surprise)  
-3. **Momentum** — change in routing weight relative to the previous tick buffer  
+3. **Momentum** — change in routing weight vs the previous tick  
 
-Raw scores are reduced by lateral inhibition, floored, and softmax-normalized so weights sum ~1.
+Raw scores → lateral inhibition → floor → softmax-like normalize (sum ~1).
 
-## Identity split (important)
+## Identity
 
 | Surface | Name |
 |---------|------|
 | GitHub repo | `rmems/NeuroPulse.jl` |
-| GitHub Pages | `https://rmems.github.io/NeuroPulse.jl/...` |
-| Public identity | **NeuroPulse.jl** (restored in #42) |
-| `Project.toml` / `using` | **`TemporalFocus`** (package-metadata lag) |
-| Historical names | SpikenautAttention, SpikenautNero (do not use for new installs) |
+| `Project.toml` / `using` | **`NeuroPulse`** |
+| UUID | `b7e4c3f2-1d2e-4a5b-8c9d-0e1f2a3b4c5e` |
+| Attention import source | `rmems/TemporalFocus.jl` @ `eb38c70` (ADR 0002) — in-tree copy |
+| Legacy aliases | `LobeState`, `NeroOrchestrator`, … |
 
-## Page Map
+## Page map
 
-| Page | Purpose |
-|------|---------|
-| [Home](Home) | Intro and API table |
-| [Getting Started](Getting-Started) | Install / examples |
-| [Project Structure](Project-Structure) | Tree |
-| [Architecture](Architecture) | Package boundary |
-| [API Reference](API-Reference) | Symbols |
-| [Interop Contract](Interop-Contract) | Frozen data shapes |
-| [Routing Algorithm](Routing-Algorithm) | Scoring pipeline |
-| [Checkpointing](Checkpointing) | Snapshots |
-| [Legacy API](Legacy-API) | NERO aliases |
-| [Testing](Testing) | Tests |
-| [CI and Quality](CI-and-Quality) | CI |
-| [Ecosystem](Ecosystem) | Siblings |
-| [Roadmap](Roadmap) | Status |
-| [Glossary](Glossary) | Terms |
+See [Home](Home) for the full table. Start with [Getting-Started](Getting-Started) and [Architecture](Architecture).
 
 ## Status
 
-Early-stage extracted library: small, useful API; historical defaults and NERO aliases remain. Treat as an evolving routing kernel, not a finished platform. See [Roadmap](Roadmap).
+Early-stage extracted library: small focused API; historical defaults and NERO aliases remain. Treat as an evolving routing (+ attention) kernel, not a finished platform.
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `ac4aa2c` (main, through PR #42)*
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 
