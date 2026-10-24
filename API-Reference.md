@@ -78,7 +78,7 @@ update_routing!(router::RegionRouter, regions::Vector{ActivityRegion})
 routing_diagnostics(router::RegionRouter) -> String
 ```
 
-Rejects: `length(regions) ≠ n_regions`, output length mismatch, spike rates outside `[0,1]` (`ArgumentError`).
+Rejects (`ArgumentError`): `length(regions) ≠ n_regions`, output length mismatch, spike rates outside `[0,1]`, and any `NaN`/`Inf` spike rate, readout value, surprise, raw score, or inhibited score ([#61](https://github.com/rmems/NeuroPulse.jl/pull/61), `e3c0da8`).
 
 ## Helpers
 
@@ -93,6 +93,12 @@ Default stress adapter: percent-scale `[0,100]` → unit interval.
 ## Attention
 
 See `src/attention/`. Discrete / temporal / continuous coincidence kernels; `temporal_weight(dt, τ) = exp(-abs(dt)/τ)` for positive τ; `normalize_l1!` / `normalize_max!`.
+
+Edge cases, as of `e3c0da8` ([#61](https://github.com/rmems/NeuroPulse.jl/pull/61)):
+
+- **`prune!(buffer, current_time)`** keeps an event whose age equals `buffer.window` exactly (inclusive). An empty buffer is a no-op. A zero window keeps events with age `≤ 0` (present and future). A `+Inf` window is unbounded and keeps every finite event. It throws `ArgumentError` for a non-finite `current_time` (including a finite value that overflows `Float32`), a `NaN` window, or a `NaN`/`Inf` event time (`src/attention/types.jl`).
+- **`normalize_l1!` / `normalize_max!`** leave an empty vector, or one whose sum (or peak) is zero or negative, unchanged, so a zero sum can't produce `NaN`. Both throw on `NaN`/`Inf` weights, and `normalize_l1!` also throws if a finite vector's sum overflows (`src/attention/normalization.jl`).
+- **Attention kernels and `temporal_weight`** throw on `NaN`/`Inf` spike times, spike values, readout entries, or `dt`, and on a product or sum that overflows to a non-finite score. The continuous kernel also rejects a `NaN` buffer window but allows `+Inf`.
 
 ## Legacy aliases
 
