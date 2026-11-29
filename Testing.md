@@ -13,8 +13,6 @@ julia --project=. -e 'using Pkg; Pkg.test()'
 | `package_identity.jl` | `NeuroPulse` UUID; `TemporalFocus` not exposed |
 | `experiment_harness.jl` | Isolated experiments harness paths |
 
-CI runs Julia 1.12 on `ubuntu-latest` (see workflows).
+CI runs the latest stable Julia 1.x on `ubuntu-latest`. The compatibility floor is Julia 1.13.
 
 ---
-
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 

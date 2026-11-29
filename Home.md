@@ -11,8 +11,8 @@ NeuroPulse computes per-component relevance scores from spike activity and reado
 | | |
 |--|--|
 | **Package / module** | **`NeuroPulse`** `0.1.0` (UUID `b7e4c3f2-1d2e-4a5b-8c9d-0e1f2a3b4c5e`) |
-| **Tip (main)** | [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) |
-| **Julia** | ≥ 1.9 (CI uses 1.12) |
+| **Original overview revision** | [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) |
+| **Julia** | ≥ 1.13 (CI tests latest stable) |
 | **Deps** | `LinearAlgebra`, `Printf` only (attention is in-tree; no TemporalFocus package dep) |
 | **License** | MIT OR Apache-2.0 |
 | **Docs** | https://rmems.github.io/NeuroPulse.jl/dev |
@@ -69,4 +69,8 @@ Defaults: α=0.50, β=0.35, γ=0.15 (overridable per router via `RoutingConfig`)
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`2c5c913`](https://github.com/rmems/NeuroPulse.jl/commit/2c5c91382d54e4ecf6a0c30a4034b53c9af24a11) (package `0.1.0`).* 
+## Refresh references
+
+- Wiki updates by Codex (OpenAI).
+- [Source revision checked](https://github.com/rmems/NeuroPulse.jl/tree/9d0ac35d24808ced3fa755538e8c8a9d0d8d0df3).
+- [Devin DeepWiki](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/NeuroPulse.jl?branch=main).
