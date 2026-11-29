@@ -1,6 +1,8 @@
-![Banner](images/banner.jpg)
-
 # NeuroPulse.jl
+
+![A branching reservoir network passing distinct soft pulses through layered regions and a small attention field](assets/wiki-cover.png)
+
+*Wiki cover illustration by Codex (OpenAI).*
 
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/NeuroPulse.jl?branch=main)
 
